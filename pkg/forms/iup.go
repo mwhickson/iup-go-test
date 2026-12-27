@@ -130,12 +130,11 @@ func (b *iupBackend) buildMenu(items []MenuItem) iup.Ihandle {
 }
 
 func (b *iupBackend) CreateControl(parent Handle, spec ControlSpec) (Handle, error) {
-	parentBox, err := b.lookup(parent)
-	if err != nil {
+	if _, err := b.lookup(parent); err != nil {
 		return 0, err
 	}
-	container, ok := b.container[parent]
-	if !ok || container == 0 {
+	parentBox, ok := b.container[parent]
+	if !ok || parentBox == 0 {
 		return 0, fmt.Errorf("forms/iup: parent %d is not a container", parent)
 	}
 

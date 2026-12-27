@@ -56,7 +56,7 @@
 
 Native dialog contract includes **MessageBox** (`OK`, `OKCANCEL`, `YESNO`, `YESNOCANCEL` + message/error/warning/question/info icon) and **InputBox** (simple single-line prompt with OK/Cancel via `iup.GetText`, bounded length), in addition to Open File, Save File, and Print. Button responses map to a small backend-neutral `MessageBoxResponse` enum, not IUP's `1`/`2`/`3`.
 
-**IUP gotchas already discovered by the harness:** `APPEND` on `List` is a `Text` edit-box attribute and is ignored for plain dropdown items (use `"1"`, `"2"`, … / `SetAttributeId`); an unset `Toggle` reports `VALUE=""` rather than `"NO"` before mapping (set `"NO"` explicitly for deterministic state).
+**IUP gotchas already discovered by the harness:** `APPEND` on `List` is a `Text` edit-box attribute and is ignored for plain dropdown items (use `"1"`, `"2"`, … / `SetAttributeId`); an unset `Toggle` reports `VALUE=""` rather than `"NO"` before mapping (set `"NO"` explicitly for deterministic state); `IupAppend` on a `Dialog` silently fails because the dialog already owns its single `Vbox` child — controls must be appended to the inner layout box, not the dialog handle (fixed in `pkg/forms/iup.go`, confirmed by visual rendering check).
 
 **Gravy / explicitly out of scope for v1:** ListBox (`iup.List` without `DROPDOWN`), tabs, trees, grids, canvas, images, drag-and-drop, DPI scaling rules, layout managers beyond simple `Vbox`/`Hbox`.
 
@@ -141,7 +141,7 @@ TBD in PLAIN's spec: handle type name, property setter/getter style (`Forms.Set/
 |---|---|---|
 | G1 CGo-free builds | **PASS** | `CGO_ENABLED=0` linux/amd64, windows/amd64, darwin/arm64 cross-built from Linux (~3.4–3.7 MB) |
 | G2 Runtime deps | **PASS (with caveat)** | Linux needs GTK3 runtime via dlopened embedded `libiup.so`; Windows/macOS use OS libraries |
-| G3 Widget matrix | **PASS** | 32/32 `cmd/smoke` checks; 6/6 `go test ./...`; showcase window mapped on `DISPLAY=:0` (720×608); individual click-through pending human verification |
+| G3 Widget matrix | **PASS** | 32/32 `cmd/smoke` checks; 6/6 `go test ./...`; showcase window mapped on `DISPLAY=:0` (720×608) with controls visibly rendered (verified via XWD pixel check); individual click-through pending human verification |
 | G4 Native dialogs | **PARTIAL** | Construction + attribute configuration automated; modal interaction requires manual showcase |
 | G5 Event/callback model | **PASS** | Per-element ACTION/VALUECHANGED, CLOSE veto/accept, Destroy cleanup verified |
 | G6 Cross-thread PostMessage | **PASS** | Worker goroutine → UI-thread `POSTMESSAGE_CB` → `ExitLoop` in full MainLoop |
